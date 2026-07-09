@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Narudžba — IEP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Karla:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="zaglavlje" id="zaglavlje"></header>
+
+<main>
+  <div class="omotac">
+    <div class="glava-stranice" style="margin-bottom:0;border-bottom:none">
+      <span class="nadnaslov">Naručivanje bez registracije</span>
+      <h1>Narudžba</h1>
+    </div>
+
+    <div class="koraci" style="max-width:560px">
+      <div class="korak aktivno" id="korak-1">Odabir knjiga</div>
+      <div class="korak" id="korak-2">Vaši podaci</div>
+      <div class="korak" id="korak-3">Potvrda</div>
+    </div>
+
+    <div class="nar-mreza" id="glavni">
+      <div>
+        <div id="stavke"></div>
+        <div class="prazno" id="prazno" style="display:none">
+          <h3>Narudžba je prazna</h3>
+          <p>Dodajte knjige iz <a href="knjige.html">kataloga</a> — ili odaberite naslov ovdje:</p>
+        </div>
+        <div style="display:flex;gap:12px;margin-top:20px;flex-wrap:wrap;align-items:center">
+          <select id="dodaj-izbor" class="trazilica" style="max-width:420px;border-radius:8px" aria-label="Dodaj knjigu u narudžbu"></select>
+          <button class="gumb gumb-obrub" id="dodaj-gumb" type="button">+ Dodaj knjigu</button>
+        </div>
+
+        <form id="forma-podaci" style="margin-top:44px">
+          <fieldset>
+            <legend>Vaši podaci</legend>
+            <div class="forma">
+              <div class="polje"><label for="ime">Ime *</label><input id="ime" required autocomplete="given-name"></div>
+              <div class="polje"><label for="prezime">Prezime *</label><input id="prezime" required autocomplete="family-name"></div>
+              <div class="polje puna"><label for="tvrtka">Tvrtka / ustanova</label><input id="tvrtka" autocomplete="organization"><div class="napomena">Neobavezno — za račun na tvrtku.</div></div>
+              <div class="polje puna"><label for="adresa">Adresa dostave *</label><input id="adresa" required autocomplete="street-address"></div>
+              <div class="polje"><label for="mjesto">Mjesto *</label><input id="mjesto" required autocomplete="address-level2"></div>
+              <div class="polje"><label for="posta">Poštanski broj *</label><input id="posta" required inputmode="numeric" autocomplete="postal-code"></div>
+              <div class="polje"><label for="telefon">Telefon *</label><input id="telefon" required type="tel" autocomplete="tel"></div>
+              <div class="polje"><label for="email">E-pošta *</label><input id="email" required type="email" autocomplete="email"></div>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Način plaćanja</legend>
+            <div class="radio-red">
+              <label class="radio-kartica"><input type="radio" name="placanje" value="pouzece" checked>
+                <span><strong>Pouzećem</strong><span>Plaćate dostavljaču pri preuzimanju.</span></span></label>
+              <label class="radio-kartica"><input type="radio" name="placanje" value="virman">
+                <span><strong>Virmanom / internet bankarstvom</strong><span>Šaljemo ponudu s podacima za uplatu. Potreban OIB.</span></span></label>
+            </div>
+            <div class="polje" id="oib-polje" style="display:none;margin-top:14px;max-width:300px">
+              <label for="oib">OIB *</label><input id="oib" inputmode="numeric" maxlength="11">
+            </div>
+          </fieldset>
+
+          <button class="gumb gumb-marker" type="submit" style="margin-top:30px;font-size:1.05rem">Pošalji narudžbu</button>
+          <p style="font-size:.85rem;color:var(--tinta-blaga);margin-top:12px">Slanjem narudžbe ne nastaje obveza plaćanja unaprijed — potvrdu i detalje šaljemo e-poštom.</p>
+        </form>
+
+        <div id="potvrda" style="display:none;padding:40px 0">
+          <h2>Hvala, narudžba je <span class="hl">zaprimljena</span>!</h2>
+          <p style="margin-top:14px;max-width:60ch;color:var(--tinta-blaga)">Potvrdu s brojem narudžbe poslali smo na vašu e-adresu. Knjige šaljemo u roku od 2 radna dana. Za sva pitanja: <a href="mailto:iep@iep.hr">iep@iep.hr</a> ili +385 (0)1 38 31 071.</p>
+          <a class="gumb gumb-obrub" href="knjige.html" style="margin-top:20px">Natrag na knjige</a>
+        </div>
+      </div>
+
+      <aside class="nar-sazetak" aria-label="Sažetak narudžbe">
+        <h3 style="margin-bottom:18px">Sažetak</h3>
+        <div class="red"><span>Knjige (<span id="s-broj">0</span>)</span><strong id="s-knjige">0,00 €</strong></div>
+        <div class="red"><span>Dostava</span><strong id="s-dostava">5,00 €</strong></div>
+        <div class="red ukupno"><span>Ukupno</span><span id="s-ukupno">0,00 €</span></div>
+        <div class="nar-obavijest" id="s-poruka"></div>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<footer class="podnozje" id="podnozje"></footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+ucitajOkvir("narudzba");
+
+const DOSTAVA = 5, PRAG = 60;
+
+function ukupnoKnjige() {
+  return Object.entries(kosarica()).reduce((s, [id, n]) => {
+    const k = knjiga(id); return k ? s + k.cijena * n : s;
+  }, 0);
+}
+
+function nacrtajStavke() {
+  const k = kosarica();
+  const ids = Object.keys(k).filter(id => knjiga(id));
+  document.getElementById("prazno").style.display = ids.length ? "none" : "block";
+  document.getElementById("stavke").innerHTML = ids.map(id => {
+    const kn = knjiga(id);
+    return `<div class="nar-red">
+      ${naslovnicaHTML(kn)}
+      <div><div class="nr-naslov">${esc(kn.naslov)}</div><div class="nr-autor">${esc(autoriTekst(kn))} · ${eur(kn.cijena)}</div></div>
+      <div class="nar-kolicina">
+        <button type="button" aria-label="Smanji količinu" data-manje="${id}">−</button>
+        <strong>${k[id]}</strong>
+        <button type="button" aria-label="Povećaj količinu" data-vise="${id}">+</button>
+      </div>
+      <strong>${eur(kn.cijena * k[id])}</strong>
+      <button class="nar-ukloni" type="button" aria-label="Ukloni iz narudžbe" data-ukloni="${id}">✕</button>
+    </div>`;
+  }).join("");
+
+  document.querySelectorAll("[data-vise]").forEach(b => b.onclick = () => { const c = kosarica(); c[b.dataset.vise]++; spremiKosaricu(c); nacrtajSve(); });
+  document.querySelectorAll("[data-manje]").forEach(b => b.onclick = () => {
+    const c = kosarica(); c[b.dataset.manje]--;
+    if (c[b.dataset.manje] <= 0) delete c[b.dataset.manje];
+    spremiKosaricu(c); nacrtajSve();
+  });
+  document.querySelectorAll("[data-ukloni]").forEach(b => b.onclick = () => { const c = kosarica(); delete c[b.dataset.ukloni]; spremiKosaricu(c); nacrtajSve(); });
+}
+
+function nacrtajSazetak() {
+  const knjigeIznos = ukupnoKnjige();
+  const dostava = knjigeIznos === 0 ? 0 : (knjigeIznos >= PRAG ? 0 : DOSTAVA);
+  document.getElementById("s-broj").textContent = brojUKosarici();
+  document.getElementById("s-knjige").textContent = eur(knjigeIznos);
+  document.getElementById("s-dostava").textContent = dostava ? eur(dostava) : "besplatna";
+  document.getElementById("s-ukupno").textContent = eur(knjigeIznos + dostava);
+  const poruka = document.getElementById("s-poruka");
+  if (knjigeIznos === 0) poruka.textContent = "Dodajte barem jednu knjigu za nastavak.";
+  else if (knjigeIznos >= PRAG) poruka.textContent = "Ostvarili ste besplatnu dostavu. 🎉";
+  else poruka.textContent = `Još ${eur(PRAG - knjigeIznos)} do besplatne dostave.`;
+}
+
+function nacrtajSve() { nacrtajStavke(); nacrtajSazetak(); }
+
+// padajući izbornik za dodavanje — grupiran po temama (nova logika kategorija)
+document.getElementById("dodaj-izbor").innerHTML = KATEGORIJE.map(c =>
+  `<optgroup label="${c.naziv}">` +
+  KNJIGE.filter(k => k.kategorija === c.id).map(k => `<option value="${k.id}">${esc(k.naslov)} — ${eur(k.cijena)}</option>`).join("") +
+  `</optgroup>`
+).join("");
+document.getElementById("dodaj-gumb").onclick = () => {
+  dodajUNarudzbu(document.getElementById("dodaj-izbor").value);
+  nacrtajSve();
+};
+
+// prikaz OIB polja za virman
+document.querySelectorAll('[name="placanje"]').forEach(r => r.addEventListener("change", () => {
+  const virman = document.querySelector('[name="placanje"]:checked').value === "virman";
+  document.getElementById("oib-polje").style.display = virman ? "block" : "none";
+  document.getElementById("oib").required = virman;
+}));
+
+// koraci: označi 2. korak kad korisnik krene ispunjavati podatke
+document.getElementById("forma-podaci").addEventListener("input", () => {
+  document.getElementById("korak-2").classList.add("aktivno");
+}, { once: true });
+
+document.getElementById("forma-podaci").addEventListener("submit", e => {
+  e.preventDefault();
+  if (brojUKosarici() === 0) {
+    document.getElementById("s-poruka").textContent = "Dodajte barem jednu knjigu za nastavak.";
+    document.getElementById("stavke").scrollIntoView({ behavior: "smooth" });
+    return;
+  }
+  // demo: ovdje bi narudžba išla na server / e-poštu
+  spremiKosaricu({});
+  document.getElementById("korak-3").classList.add("aktivno");
+  document.getElementById("forma-podaci").style.display = "none";
+  document.getElementById("stavke").style.display = "none";
+  document.getElementById("prazno").style.display = "none";
+  document.getElementById("dodaj-gumb").parentElement.style.display = "none";
+  document.getElementById("potvrda").style.display = "block";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+nacrtajSve();
+</script>
+</body>
+</html>

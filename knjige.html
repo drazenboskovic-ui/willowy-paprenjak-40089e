@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Knjige — IEP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Karla:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="zaglavlje" id="zaglavlje"></header>
+
+<main>
+  <div class="omotac">
+    <div class="glava-stranice">
+      <span class="nadnaslov">Katalog</span>
+      <h1 id="naslov-stranice">Sve knjige</h1>
+      <p id="opis-kategorije">Cijeli katalog na jednom mjestu — filtrirajte po temi ili potražite naslov i autora.</p>
+    </div>
+
+    <input class="trazilica" id="trazilica" type="search" placeholder="Pretražite naslov ili autora…" aria-label="Pretraga knjiga">
+    <div class="cipovi" id="cipovi"></div>
+    <div class="mreza-knjiga" id="knjige"></div>
+    <div class="prazno" id="prazno" style="display:none">
+      <h3>Nema rezultata</h3>
+      <p>Pokušajte s drugim pojmom ili <a href="knjige.html">pogledajte sve knjige</a>.</p>
+    </div>
+  </div>
+</main>
+
+<footer class="podnozje" id="podnozje"></footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+ucitajOkvir("knjige");
+
+let aktivnaKat = param("kategorija") || "";
+const trazilica = document.getElementById("trazilica");
+
+function nacrtajCipove() {
+  const sve = [{ id: "", kratko: `Sve (${KNJIGE.length})` }].concat(KATEGORIJE);
+  document.getElementById("cipovi").innerHTML = sve.map(c => {
+    const n = c.id ? KNJIGE.filter(k => k.kategorija === c.id).length : null;
+    return `<button class="cip ${aktivnaKat === c.id ? "aktivno" : ""}" data-kat="${c.id}">${c.kratko}${n !== null ? ` (${n})` : ""}</button>`;
+  }).join("");
+  document.querySelectorAll(".cip").forEach(b => b.addEventListener("click", () => {
+    aktivnaKat = b.dataset.kat;
+    history.replaceState(null, "", aktivnaKat ? `?kategorija=${aktivnaKat}` : "knjige.html");
+    nacrtajCipove(); nacrtajKnjige(); nacrtajGlavu();
+  }));
+}
+
+function nacrtajGlavu() {
+  const c = kat(aktivnaKat);
+  document.getElementById("naslov-stranice").textContent = c ? c.naziv : "Sve knjige";
+  document.getElementById("opis-kategorije").textContent = c ? c.opis :
+    "Cijeli katalog na jednom mjestu — filtrirajte po temi ili potražite naslov i autora.";
+  document.title = (c ? c.naziv : "Sve knjige") + " — IEP";
+}
+
+function nacrtajKnjige() {
+  const upit = trazilica.value.trim().toLowerCase();
+  const rezultat = KNJIGE.filter(k =>
+    (!aktivnaKat || k.kategorija === aktivnaKat) &&
+    (!upit || (k.naslov + " " + k.autori.join(" ")).toLowerCase().includes(upit))
+  );
+  document.getElementById("knjige").innerHTML = rezultat.map(karticaKnjigeHTML).join("");
+  document.getElementById("prazno").style.display = rezultat.length ? "none" : "block";
+}
+
+trazilica.addEventListener("input", nacrtajKnjige);
+nacrtajCipove(); nacrtajGlavu(); nacrtajKnjige();
+</script>
+</body>
+</html>

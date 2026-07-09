@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Autori — IEP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Karla:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="zaglavlje" id="zaglavlje"></header>
+
+<main>
+  <div class="omotac">
+    <div class="glava-stranice">
+      <span class="nadnaslov">Ljudi iza knjiga</span>
+      <h1>Autori</h1>
+      <p>Sveučilišni profesori, psiholozi i pedagozi koji znanost prevode na jezik svakodnevice.</p>
+    </div>
+    <div class="mreza-autora" id="autori"></div>
+  </div>
+</main>
+
+<footer class="podnozje" id="podnozje"></footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+ucitajOkvir("autori");
+
+// poredaj po broju izdanja, najplodniji prvi
+const poredani = AUTORI.slice().sort((a, b) =>
+  KNJIGE.filter(k => k.autori.includes(b.ime)).length -
+  KNJIGE.filter(k => k.autori.includes(a.ime)).length
+);
+
+document.getElementById("autori").innerHTML = poredani.map(a => {
+  const n = KNJIGE.filter(k => k.autori.includes(a.ime)).length;
+  const inicijali = a.ime.replace("dr. sc. ", "").split(" ").map(r => r[0]).slice(0, 2).join("");
+  return `<a class="kartica-autora" href="autor.html?id=${a.id}">
+    <div class="inicijali">${inicijali}</div>
+    <h3>${esc(a.ime)}</h3>
+    <p>${esc(a.bio.length > 130 ? a.bio.slice(0, 130) + "…" : a.bio)}</p>
+    <span class="ka-broj">${n} izdanj${izdanjPad(n)} →</span>
+  </a>`;
+}).join("");
+</script>
+</body>
+</html>

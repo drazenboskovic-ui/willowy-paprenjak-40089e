@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Knjiga — IEP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Karla:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="zaglavlje" id="zaglavlje"></header>
+
+<main>
+  <div class="omotac" style="padding-top:48px">
+    <div id="sadrzaj"></div>
+
+    <section class="sekcija" id="povezano-omot" style="display:none">
+      <div class="sekcija-glava">
+        <div>
+          <span class="nadnaslov">Iz iste teme</span>
+          <h2 id="povezano-naslov">Slične knjige</h2>
+        </div>
+      </div>
+      <div class="mreza-knjiga" id="povezane"></div>
+    </section>
+  </div>
+</main>
+
+<footer class="podnozje" id="podnozje"></footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+ucitajOkvir("knjige");
+
+const k = knjiga(param("id"));
+const sadrzaj = document.getElementById("sadrzaj");
+
+if (!k) {
+  sadrzaj.innerHTML = `<div class="prazno"><h3>Knjiga nije pronađena</h3>
+    <p><a href="knjige.html">Pogledajte cijeli katalog</a>.</p></div>`;
+} else {
+  document.title = k.naslov + " — IEP";
+  const c = kat(k.kategorija);
+  const clanci = CLANCI.filter(x => x.knjiga === k.id);
+
+  sadrzaj.innerHTML = `
+  <nav class="mrvice" aria-label="Mrvice">
+    <a href="knjige.html">Knjige</a> / <a href="knjige.html?kategorija=${c.id}">${c.naziv}</a> / ${esc(k.naslov)}
+  </nav>
+  <div class="detalj">
+    <div>${naslovnicaHTML(k)}</div>
+    <div>
+      ${k.novo ? '<span class="znacka znacka-novo">Novo izdanje</span>' : ""}
+      <h1 style="margin-top:10px">${esc(k.naslov)}</h1>
+      <p style="margin-top:10px;font-size:1.05rem">${autoriLinkovi(k)}</p>
+      <div class="detalj-cijena">${eur(k.cijena)}</div>
+      <p class="detalj-dostava">Dostava 5,00 € · besplatna za narudžbe iznad 60 € · plaćanje pouzećem ili virmanom</p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <button class="gumb gumb-marker" id="dodaj">Dodaj u narudžbu</button>
+        <a class="gumb gumb-obrub" href="narudzba.html">Idi na narudžbu</a>
+      </div>
+      <div class="detalj-meta">
+        <a class="znacka" href="knjige.html?kategorija=${c.id}" style="text-decoration:none;background:var(--marker-blagi);color:var(--tinta)">${c.naziv}</a>
+        ${k.biblioteka ? `<span class="znacka">Biblioteka ${esc(k.biblioteka)}</span>` : ""}
+      </div>
+      <p class="opis">${esc(k.opis)}</p>
+      ${clanci.length ? `<h3 style="margin-top:28px;margin-bottom:10px">Ulomci iz ove knjige u <a href="citaonica.html">Čitaonici</a></h3>
+        <ul style="padding-left:20px">${clanci.map(cl => `<li style="margin-bottom:6px"><a href="clanak.html?id=${cl.id}">${esc(cl.naslov)}</a></li>`).join("")}</ul>` : ""}
+    </div>
+  </div>`;
+
+  document.getElementById("dodaj").addEventListener("click", e => {
+    dodajUNarudzbu(k.id);
+    e.target.textContent = "Dodano ✓";
+    setTimeout(() => e.target.textContent = "Dodaj u narudžbu", 1400);
+  });
+
+  const povezane = KNJIGE.filter(x => x.kategorija === k.kategorija && x.id !== k.id).slice(0, 4);
+  if (povezane.length) {
+    document.getElementById("povezano-omot").style.display = "block";
+    document.getElementById("povezano-naslov").innerHTML = `Još iz teme <span class="hl">${c.naziv}</span>`;
+    document.getElementById("povezane").innerHTML = povezane.map(karticaKnjigeHTML).join("");
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ulomak — IEP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Karla:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="zaglavlje" id="zaglavlje"></header>
+
+<main>
+  <div class="omotac" style="padding-top:48px;padding-bottom:40px">
+    <div id="sadrzaj" class="clanak-tijelo"></div>
+  </div>
+</main>
+
+<footer class="podnozje" id="podnozje"></footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+ucitajOkvir("citaonica");
+
+const c = CLANCI.find(x => x.id === param("id"));
+const sadrzaj = document.getElementById("sadrzaj");
+
+if (!c) {
+  sadrzaj.innerHTML = `<div class="prazno"><h3>Ulomak nije pronađen</h3>
+    <p><a href="citaonica.html">Pogledajte sve ulomke</a>.</p></div>`;
+} else {
+  document.title = c.naslov + " — Čitaonica IEP";
+  const kn = knjiga(c.knjiga);
+  sadrzaj.innerHTML = `
+  <nav class="mrvice" aria-label="Mrvice">
+    <a href="citaonica.html">Čitaonica</a> / <a href="citaonica.html?kategorija=${c.kategorija}">${kat(c.kategorija).naziv}</a>
+  </nav>
+  <span class="nadnaslov">Ulomak iz knjige</span>
+  <h1 style="margin-bottom:28px"><span class="hl">${esc(c.naslov)}</span></h1>
+  ${c.tekst.map(p => `<p>${esc(p)}</p>`).join("")}
+  <div class="clanak-izvor">
+    ${naslovnicaHTML(kn)}
+    <div style="flex:1;min-width:200px">
+      <span class="nadnaslov" style="margin-bottom:4px">Iz knjige</span>
+      <h3><a href="knjiga.html?id=${kn.id}">${esc(kn.naslov)}</a></h3>
+      <p style="color:var(--tinta-blaga);font-size:.9rem">${esc(autoriTekst(kn))} · ${eur(kn.cijena)}</p>
+    </div>
+    <a class="gumb gumb-marker" href="knjiga.html?id=${kn.id}">Pogledaj knjigu</a>
+  </div>`;
+}
+</script>
+</body>
+</html>

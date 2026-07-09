@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Autor — IEP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Karla:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="zaglavlje" id="zaglavlje"></header>
+
+<main>
+  <div class="omotac">
+    <div id="sadrzaj"></div>
+    <section class="sekcija" id="knjige-omot" style="display:none;padding-top:40px">
+      <div class="sekcija-glava">
+        <div><span class="nadnaslov">Bibliografija</span><h2 id="knjige-naslov">Izdanja</h2></div>
+      </div>
+      <div class="mreza-knjiga" id="knjige"></div>
+    </section>
+  </div>
+</main>
+
+<footer class="podnozje" id="podnozje"></footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+ucitajOkvir("autori");
+
+const a = AUTORI.find(x => x.id === param("id"));
+const sadrzaj = document.getElementById("sadrzaj");
+
+if (!a) {
+  sadrzaj.innerHTML = `<div class="prazno"><h3>Autor nije pronađen</h3>
+    <p><a href="autori.html">Pogledajte sve autore</a>.</p></div>`;
+} else {
+  document.title = a.ime + " — IEP";
+  const inicijali = a.ime.replace("dr. sc. ", "").split(" ").map(r => r[0]).slice(0, 2).join("");
+  sadrzaj.innerHTML = `
+  <div class="glava-stranice">
+    <nav class="mrvice" aria-label="Mrvice"><a href="autori.html">Autori</a> / ${esc(a.ime)}</nav>
+    <div style="display:flex;gap:24px;align-items:center;flex-wrap:wrap">
+      <div class="inicijali" style="width:84px;height:84px;font-size:1.7rem;margin:0">${inicijali}</div>
+      <h1>${esc(a.ime)}</h1>
+    </div>
+    <p style="max-width:70ch">${esc(a.bio)}</p>
+  </div>`;
+
+  const knjige = KNJIGE.filter(k => k.autori.includes(a.ime));
+  if (knjige.length) {
+    document.getElementById("knjige-omot").style.display = "block";
+    document.getElementById("knjige-naslov").innerHTML =
+      `${knjige.length} izdanj${izdanjPad(knjige.length)} u <span class="hl">IEP-u</span>`;
+    document.getElementById("knjige").innerHTML = knjige.map(karticaKnjigeHTML).join("");
+  }
+}
+</script>
+</body>
+</html>

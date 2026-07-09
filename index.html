@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IEP — Psihologija za svaki dan | Izdavačka kuća</title>
+<meta name="description" content="IEP d.o.o. — izdavačka kuća za popularnu psihologiju. Knjige o osobnom razvoju, odnosima, roditeljstvu, školi i poslu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Karla:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="zaglavlje" id="zaglavlje"></header>
+
+<main>
+  <section class="hero">
+    <div class="omotac hero-mreza">
+      <div class="uplov">
+        <span class="nadnaslov">Izdavačka kuća · Zagreb</span>
+        <h1>Psihologija koja se <span class="hl">čita s markerom</span> u ruci.</h1>
+        <p class="uvod">Već više od trideset godina objavljujemo knjige koje jačaju um — od priručnika za tinejdžere do sveučilišnih udžbenika. Pronađite svoju po temi koja vas muči, a ne po naslovu koji morate znati.</p>
+        <div class="hero-akcije">
+          <a class="gumb gumb-marker" href="knjige.html">Pregledajte knjige</a>
+          <a class="gumb gumb-obrub" href="citaonica.html">Zavirite u Čitaonicu</a>
+        </div>
+        <div class="hero-cinjenice">
+          <div><strong id="broj-knjiga">40+</strong><span>izdanja u katalogu</span></div>
+          <div><strong>7</strong><span>tema za svaku životnu dob</span></div>
+          <div><strong>60 €</strong><span>za besplatnu dostavu</span></div>
+        </div>
+      </div>
+      <div class="polica uplov uplov-2" id="hero-polica"></div>
+    </div>
+  </section>
+
+  <section class="sekcija sekcija-tamnija">
+    <div class="omotac">
+      <div class="sekcija-glava">
+        <div>
+          <span class="nadnaslov">Nova organizacija kataloga</span>
+          <h2>Pronađite knjigu <span class="hl">po temi</span>, ne po biblioteci</h2>
+        </div>
+      </div>
+      <div class="mreza-kategorija" id="kategorije"></div>
+    </div>
+  </section>
+
+  <section class="sekcija">
+    <div class="omotac">
+      <div class="sekcija-glava">
+        <div>
+          <span class="nadnaslov">Svježe iz tiska</span>
+          <h2>Nova izdanja</h2>
+        </div>
+        <a class="sve" href="knjige.html">Sve knjige →</a>
+      </div>
+      <div class="mreza-knjiga" id="nove-knjige"></div>
+    </div>
+  </section>
+
+  <section class="sekcija sekcija-tamnija">
+    <div class="omotac">
+      <div class="sekcija-glava">
+        <div>
+          <span class="nadnaslov">Čitaonica</span>
+          <h2>Probajte prije nego kupite</h2>
+        </div>
+        <a class="sve" href="citaonica.html">Svi ulomci →</a>
+      </div>
+      <div class="popis-clanaka" id="clanci"></div>
+    </div>
+  </section>
+
+  <section class="sekcija">
+    <div class="omotac">
+      <div class="sekcija-glava">
+        <div>
+          <span class="nadnaslov">Ljudi iza knjiga</span>
+          <h2>Naši autori</h2>
+        </div>
+        <a class="sve" href="autori.html">Svi autori →</a>
+      </div>
+      <div class="mreza-autora" id="autori"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="podnozje" id="podnozje"></footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+ucitajOkvir("naslovnica");
+
+document.getElementById("broj-knjiga").textContent = KNJIGE.length;
+
+// polica u heroju — četiri nova izdanja
+const policaKnjige = ["djed-i-baka", "blistanje", "teen-psiha", "pozitivna-psihologija"];
+document.getElementById("hero-polica").innerHTML =
+  policaKnjige.map(id => naslovnicaHTML(knjiga(id))).join("");
+
+// pločice kategorija
+document.getElementById("kategorije").innerHTML = KATEGORIJE.map(c => {
+  const n = KNJIGE.filter(k => k.kategorija === c.id).length;
+  return `<a class="plocica-kat" href="knjige.html?kategorija=${c.id}" style="--boja-kat: var(--kat-${c.id})">
+    <h3>${c.naziv}</h3><p>${c.opis}</p>
+    <span class="pk-broj">${n} knjig${brojPad(n)} →</span>
+  </a>`;
+}).join("");
+
+// nova izdanja (prvih 8 označenih kao novo)
+document.getElementById("nove-knjige").innerHTML =
+  KNJIGE.filter(k => k.novo).slice(0, 8).map(karticaKnjigeHTML).join("");
+
+// tri ulomka iz čitaonice
+document.getElementById("clanci").innerHTML = CLANCI.slice(0, 3).map(c => {
+  const kn = knjiga(c.knjiga);
+  return `<a class="kartica-clanka" href="clanak.html?id=${c.id}">
+    <span class="znacka" style="align-self:flex-start">${kat(c.kategorija).kratko}</span>
+    <h3>${esc(c.naslov)}</h3><p>${esc(c.sazetak)}</p>
+    <span class="kc-izvor">Iz knjige <strong>${esc(kn.naslov)}</strong></span>
+  </a>`;
+}).join("");
+
+// istaknuti autori
+const istaknuti = ["majda-rijavec", "dubravka-miljkovic", "irena-miljkovic-krecar", "drasko-regul"];
+document.getElementById("autori").innerHTML = istaknuti.map(id => {
+  const a = AUTORI.find(x => x.id === id);
+  const n = KNJIGE.filter(k => k.autori.includes(a.ime)).length;
+  const inicijali = a.ime.replace("dr. sc. ", "").split(" ").map(r => r[0]).slice(0, 2).join("");
+  return `<a class="kartica-autora" href="autor.html?id=${a.id}">
+    <div class="inicijali">${inicijali}</div>
+    <h3>${esc(a.ime)}</h3>
+    <p>${esc(a.bio.slice(0, 110))}…</p>
+    <span class="ka-broj">${n} izdanj${izdanjPad(n)} →</span>
+  </a>`;
+}).join("");
+</script>
+</body>
+</html>

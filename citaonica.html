@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Čitaonica — IEP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Karla:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="zaglavlje" id="zaglavlje"></header>
+
+<main>
+  <div class="omotac">
+    <div class="glava-stranice">
+      <span class="nadnaslov">Nekad „Iz knjiga"</span>
+      <h1>Čitaonica</h1>
+      <p>Besplatni ulomci iz naših izdanja — pročitajte prije nego što naručite. Svaki ulomak vodi do knjige iz koje je uzet.</p>
+    </div>
+    <div class="cipovi" id="cipovi"></div>
+    <div class="popis-clanaka" id="clanci"></div>
+  </div>
+</main>
+
+<footer class="podnozje" id="podnozje"></footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+ucitajOkvir("citaonica");
+
+let aktivnaKat = param("kategorija") || "";
+
+function katSClancima() {
+  return KATEGORIJE.filter(c => CLANCI.some(cl => cl.kategorija === c.id));
+}
+
+function nacrtajCipove() {
+  const sve = [{ id: "", kratko: `Sve (${CLANCI.length})` }].concat(katSClancima());
+  document.getElementById("cipovi").innerHTML = sve.map(c => {
+    const n = c.id ? CLANCI.filter(cl => cl.kategorija === c.id).length : null;
+    return `<button class="cip ${aktivnaKat === c.id ? "aktivno" : ""}" data-kat="${c.id}">${c.kratko}${n !== null ? ` (${n})` : ""}</button>`;
+  }).join("");
+  document.querySelectorAll(".cip").forEach(b => b.addEventListener("click", () => {
+    aktivnaKat = b.dataset.kat;
+    nacrtajCipove(); nacrtaj();
+  }));
+}
+
+function nacrtaj() {
+  const rezultat = CLANCI.filter(c => !aktivnaKat || c.kategorija === aktivnaKat);
+  document.getElementById("clanci").innerHTML = rezultat.map(c => {
+    const kn = knjiga(c.knjiga);
+    return `<a class="kartica-clanka" href="clanak.html?id=${c.id}">
+      <span class="znacka" style="align-self:flex-start">${kat(c.kategorija).kratko}</span>
+      <h3>${esc(c.naslov)}</h3><p>${esc(c.sazetak)}</p>
+      <span class="kc-izvor">Iz knjige <strong>${esc(kn.naslov)}</strong></span>
+    </a>`;
+  }).join("");
+}
+
+nacrtajCipove(); nacrtaj();
+</script>
+</body>
+</html>
